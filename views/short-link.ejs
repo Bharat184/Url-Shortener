@@ -1,0 +1,4 @@
+<% const [protocol, host] = baseUrl.split('://'); %>
+<a class="flex hover:underline" href="/<%= code %>" target="_blank" rel="noopener" title="<%= baseUrl %>/<%= code %>">
+  <span class="truncate"><span class="protocol"><%= protocol %>://</span><%= host %></span>/<%= code %>
+</a>

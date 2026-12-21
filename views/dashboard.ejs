@@ -1,65 +1,46 @@
-<section class="max-w-4xl mx-auto mt-10 text-gray-200">
-  <!-- Shorten Form -->
-  <form action="/shorten" method="POST"
-    class="flex flex-col md:flex-row gap-3 bg-[#111827] p-4 rounded-xl shadow-lg border border-gray-700">
-    
-    <input
-      name="longUrl"
-      type="url"
-      placeholder="Enter long URL here..."
-      class="flex-1 bg-gray-900 text-gray-300 placeholder-gray-500 px-3 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500"
-      required
-    />
-
-    <input
-      name="expiresAt"
-      type="date"
-      class="bg-gray-900 text-gray-300 px-3 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500"
-      required
-    />
-
-    <button
-      type="submit"
-      class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-200 font-semibold"
-    >
-      Shorten
-    </button>
-  </form>
-
-  <!-- Show Result -->
-  <% if (shortUrl) { %>
-    <div
-      class="mt-6 bg-green-900 border border-green-600 px-4 py-3 rounded w-full text-green-300 font-medium">
-      Short URL:
-      <a href="<%= shortUrl %>"
-        class="text-blue-400 font-bold underline ml-2"
-        target="_blank">
-        <%= shortUrl %>
-      </a>
+<div class="dashboard-heading flex items-center justify-between">
+  <h1>Shorten a link</h1>
+  <%- include('plane') %>
+</div>
+<form action="/shorten" method="post" class="panel shorten-form">
+  <div class="min-w-0">
+    <label for="longUrl">Destination URL</label>
+    <div class="field">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m10 7 2.5-2.5a5 5 0 0 1 7 7L17 14M7 10l-2.5 2.5a5 5 0 0 0 7 7L14 17m-6-1 8-8"/>
+      </svg>
+      <input name="longUrl" id="longUrl" type="url" pattern="https?://.+" title="Use an http:// or https:// address" placeholder="https://example.com/long-link" required>
     </div>
-  <% } %>
-
-  <!-- URL History -->
-  <h2 class="text-xl font-semibold mt-10 mb-4">Your URLs</h2>
-
-  <div class="overflow-x-auto bg-[#111827] border border-gray-800 rounded-xl shadow-lg">
-    <table class="w-full text-sm">
-      <thead class="bg-gray-900 text-gray-400 uppercase text-xs">
-        <tr>
-          <th class="py-3 px-4 text-left">Short</th>
-          <th class="py-3 px-4 text-left">Destination</th>
-          <th class="py-3 px-4 text-center">Clicks</th>
-          <th class="py-3 px-4 text-center">Status</th>
-          <th class="py-3 px-4 text-center">Action</th>
-        </tr>
-      </thead>
-
-      <tbody class="divide-y divide-gray-700">
-        <% urls.forEach(url => { %>
-          <%- include("./url-row", { url }) %>
-        <% }) %>
-      </tbody>
-    </table>
   </div>
+  <div>
+    <label for="expiresAt">Expiration date</label>
+    <input name="expiresAt" id="expiresAt" type="date" min="<%= new Date().toISOString().slice(0, 10) %>" required>
+  </div>
+  <button class="button primary">Shorten <%- include('arrow') %></button>
+</form>
+<% const created = urls.find(url => url.shortCode === shortUrl && url.status === 'active'); %>
+<% if (created) { %>
+  <div class="panel result" role="status">
+    <div class="min-w-0">
+      <strong>Link created</strong>
+      <%- include('short-link', { code: created.shortCode }) %>
+    </div>
+    <%- include('copy', { code: created.shortCode }) %>
+  </div>
+<% } %>
 
-</section>
+<h2 class="flex items-center gap-3">Your links <span class="count"><%= urls.length %></span></h2>
+<div class="panel history">
+  <% if (urls.length) { %>
+    <div class="link-grid column-labels" aria-hidden="true">
+      <span>Link</span><span>Clicks</span><span>Expires</span><span>Status</span>
+    </div>
+    <ul>
+      <% urls.forEach(url => { %>
+        <%- include('url-row', { url }) %>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="text-center py-12 px-5">Your shortened links will appear here.</p>
+  <% } %>
+</div>

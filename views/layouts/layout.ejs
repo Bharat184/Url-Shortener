@@ -1,36 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="stylesheet" href="/css/output.css" />
-  <title><%= title %></title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · ShortURL</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/output.css">
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <script defer src="/js/ui.js"></script>
 </head>
-<body class="min-h-screen bg-gray-900 text-white">
-
-  <% if (user) { %>
-    <nav class="flex justify-between items-center px-10 py-5 bg-gray-800/50 backdrop-blur border-b border-white/10">
-      <h1 class="text-2xl font-bold">Short URL</h1>
-      <a href="/logout" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition">
-        Logout
-      </a>
+<body>
+  <header class="site-header flex items-center justify-between">
+    <a href="/" class="brand inline-flex items-center gap-2.5">
+      <img src="/logo.svg" width="38" height="38" alt="">ShortURL
+    </a>
+    <nav class="flex items-center gap-5">
+      <% if (user) { %>
+        <a class="text-sm font-semibold hover:underline" href="/logout">Log out</a>
+      <% } %>
+      <button type="button" class="theme-button icon-button" aria-label="Toggle dark mode" hidden>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.8 13.2A9 9 0 0 1 10.8 3.2a9 9 0 1 0 10 10Z"/>
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
     </nav>
-  <% } else { %>
-    <nav class="flex justify-between items-center px-10 py-5 bg-gray-800/50 backdrop-blur border-b border-white/10">
-      <h1 class="text-2xl font-bold">Short URL</h1>
-      <a href="/login" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition">
-        Login
-      </a>
-    </nav>
-  <% } %>
+  </header>
 
-  <% if (messages.error) { %>
-    <div class="bg-red-900 text-red-200 border border-red-600 py-3 px-4 rounded mb-4 font-semibold shadow">
-      <%= messages.error[0] %>
+  <main class="<%= user ? 'dashboard' : 'auth' %>">
+    <% if (!user) { %>
+      <div class="intro">
+        <p class="headline">Short links,<br>made <span>simple.</span></p>
+        <p class="description">Shorten long URLs, share them anywhere, and track clicks in one place.</p>
+        <%- include('../plane') %>
+      </div>
+    <% } %>
+    <div class="<%= user ? 'min-w-0' : 'panel auth-panel' %>">
+      <% if (messages.error?.length) { %>
+        <p role="alert" class="alert"><%= messages.error[0] %></p>
+      <% } %>
+      <%- body %>
     </div>
-  <% } %>
-
-  <main class="flex items-center justify-center p-10 w-full">
-    <%- body %>
   </main>
-
 </body>
 </html>

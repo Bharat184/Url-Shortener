@@ -1,43 +1,21 @@
-<tr class="hover:bg-gray-800 transition-colors duration-150">
-  <!-- Short URL -->
-  <td class="px-4 py-3">
-    <a href="/<%= url.shortCode %>" target="_blank"
-      class="text-blue-400 font-semibold underline">
-      <%= url.shortCode %>
-    </a>
-  </td>
-
-  <!-- Destination URL -->
-  <td class="px-4 py-3 max-w-xs truncate text-gray-300">
-    <a href="<%= url.longUrl %>" target="_blank"
-      class="hover:text-blue-400"
-      title="<%= url.longUrl %>">
-      <%= new URL(url.longUrl).hostname %>
-      <span class="text-gray-500">/...</span>
-    </a>
-  </td>
-
-  <!-- Click Count -->
-  <td class="px-4 py-3 text-center">
-    <span class="px-2 py-1 bg-gray-900 text-gray-100 rounded-md text-xs font-semibold">
-      <%= url.clickCount %>
-    </span>
-  </td>
-
-  <!-- Status -->
-  <td class="px-4 py-3 text-center">
-    <span class="font-semibold text-sm
-      <%= url.status === 'active' ? 'text-green-400' : 'text-red-400' %>">
-      <%= url.status %>
-    </span>
-  </td>
-
-  <!-- Copy Button -->
-  <td class="px-4 py-3 text-center">
-    <button
-      onclick="navigator.clipboard.writeText('<%= baseUrl + '/' + url.shortCode %>')"
-      class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-1 rounded-lg text-sm transition">
-      Copy
-    </button>
-  </td>
-</tr>
+<li class="link-grid link-row">
+  <div class="link-info min-w-0">
+    <%- include('short-link', { code: url.shortCode }) %>
+    <% if (/^https?:\/\//i.test(url.longUrl)) { %>
+      <a href="<%= url.longUrl %>" target="_blank" rel="noopener noreferrer" class="destination block truncate hover:underline" title="<%= url.longUrl %>"><%= url.longUrl %></a>
+    <% } else { %>
+      <span class="destination block truncate"><%= url.longUrl %></span>
+    <% } %>
+  </div>
+  <span class="clicks"><%= url.clickCount.toLocaleString('en-US') %> <span class="metric-label"><%= url.clickCount === 1 ? 'click' : 'clicks' %></span></span>
+  <span class="expiration">
+    <% if (url.expiresAt) { %>
+      <span class="metric-label"><%= url.status === 'expired' ? 'Expired' : 'Expires' %></span>
+      <%= url.expiresAt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }) %>
+    <% } else { %>
+      Never<span class="metric-label"> expires</span>
+    <% } %>
+  </span>
+  <span class="status <%= url.status %>"><%= url.status %></span>
+  <%- include('copy', { code: url.shortCode }) %>
+</li>
